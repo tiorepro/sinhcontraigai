@@ -29,6 +29,9 @@
         .btn-action:active { opacity: 0.7; }
         .btn-edit { background: #eab308; color: white; margin-right: 4px; }
         .btn-delete { background: #ef4444; color: white; }
+        .bang-mau th { background-color: #334155; color: #e2e8f0; border-color: #475569; }
+        .bang-mau td { border-color: #334155; }
+        .da-qua td { opacity: .45; }
     </style>
 </head>
 <body class="bg-slate-50 text-gray-800 antialiased p-2 sm:p-4 md:p-6">
@@ -47,7 +50,8 @@
             
             <!-- BẢNG TÍNH TOÁN -->
             <div class="lg:col-span-7 bg-white p-3 sm:p-5 rounded-xl shadow-sm border border-gray-100">
-                <h1 class="text-lg md:text-xl font-bold text-blue-700 mb-3 uppercase tracking-wide border-b pb-2">Dự đoán sinh con Trai Gái - TIEN.TQN</h1>
+                <h1 class="text-lg md:text-xl font-bold text-blue-700 mb-3 uppercase tracking-wide">Dự đoán sinh con Trai Gái - TIEN.TQN</h1>
+                <p class="text-[11px] text-gray-500 mb-3 border-b pb-2 -mt-2">Phiên bản v2.5.4 · 30/12/2026</p>
                 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-4">
                     <div>
@@ -60,7 +64,7 @@
                     </div>
                     <div>
                         <label class="block text-[11px] sm:text-xs font-semibold text-gray-500 mb-1">Năm dự sinh</label>
-                        <input type="number" id="namDuSinh" class="w-full p-2.5 sm:p-2 border rounded-lg font-bold text-gray-700 text-sm sm:text-base bg-gray-50" value="2024">
+                        <input type="number" id="namDuSinh" class="w-full p-2.5 sm:p-2 border rounded-lg font-bold text-gray-700 text-sm sm:text-base bg-gray-50">
                     </div>
                     <div>
                         <label class="block text-[11px] sm:text-xs font-semibold text-emerald-600 mb-1">Lọc kết quả</label>
@@ -76,6 +80,7 @@
                     Thực Hiện Tính Toán
                 </button>
                 
+                <div id="thongBao" class="hidden text-xs sm:text-sm rounded-lg border-l-4 p-2.5 mb-2"></div>
                 <p class="text-[10px] text-gray-400 text-center mb-2 lg:hidden italic">(Vuốt ngang bảng để xem đầy đủ chi tiết)</p>
                 <p class="text-[10px] sm:text-[11px] text-gray-500 mb-2 leading-snug">Năm sinh nhập theo <strong>năm âm lịch</strong> (sinh tháng 1–2 dương trước Tết thì lấy năm trước). Tháng tính theo âm lịch. <strong>Sách</strong> = Luận Tuổi Lạc Việt (Thầy Thiên Sứ); <strong>ngoài</strong> = nguồn bổ sung TIEN.TQN; *PP3 tuổi mẹ 41–45 là nguồn ngoài, ngoài 18–45 tuổi thì không xét (—).</p>
 
@@ -155,7 +160,7 @@
                             <label class="btn-action bg-sky-600 text-white">⬆ Nhập<input type="file" accept=".json" class="hidden" onchange="nhapJSON(this)"></label>
                         </span></h2>
                     <div class="table-container overflow-y-auto max-h-[250px] border border-slate-600 rounded-lg bg-slate-900">
-                        <table class="w-full">
+                        <table class="w-full bang-mau">
                             <thead class="bg-slate-700 text-slate-200">
                                 <tr>
                                     <th class="text-[10px] sm:text-xs py-2 px-1">Bố/Mẹ</th>
@@ -171,6 +176,15 @@
 
             </div>
         </div>
+        <details class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-5 text-xs sm:text-sm">
+            <summary class="font-bold text-gray-700 cursor-pointer">📚 Nguồn kiến thức</summary>
+            <ul class="list-disc pl-5 mt-2 space-y-1 text-gray-600">
+                <li><strong>Luận Tuổi Lạc Việt (Toàn tập)</strong> – Thầy Thiên Sứ: PP1 Tổng tuổi, PP2 Tháng sinh, PP3 Vạn Sự (mẹ 18–40 tuổi).</li>
+                <li><strong>Nguồn bổ sung của TIEN.TQN</strong> (ngoài sách): PP3 Vạn Sự cho mẹ 41–45 tuổi, PP4 Bát Quái.</li>
+                <li>Kết luận khi từ 3 phương pháp cùng ra một kết quả. Mức tuổi mẹ khuyến nghị: đến 42 tuổi âm.</li>
+            </ul>
+        </details>
+        <p class="text-center text-xs text-gray-400">TIEN.TQN – Hiệu Dương Minh · v2.5.4</p>
     </div>
 
     <script>
@@ -1426,10 +1440,28 @@ var LT = (function () {
 
     </script>
     <script>
+        /* Năm âm lịch hiện tại (giờ Việt Nam) – trước Tết vẫn là năm cũ, giống bot */
+        function homNayAm() { const n = new Date(Date.now() + 7 * 3600000); return LT.duongSangAm(n.getUTCDate(), n.getUTCMonth() + 1, n.getUTCFullYear(), 7); }
+        function namAmNay() { return homNayAm()[2]; }
         // ================= THUẬT TOÁN: dùng khối lõi LuanTuoiCore (giữ nguyên thuật toán gốc TIEN.TQN) =================
         function getG(b) { return b === null ? '<span class="text-gray-300" title="Ngoài bảng – không xét">—</span>' : b ? '<span class="trai">Trai</span>' : '<span class="gai">Gái</span>'; }
         function getGText(b) { return b ? 'Trai' : 'Gái'; }
         function ketLuanHTML(k) { return k === 'trai' ? '<span class="trai">👦 TRAI</span>' : k === 'gai' ? '<span class="gai">👧 GÁI</span>' : '<span class="text-gray-400 text-[11px]">Chưa rõ</span>'; }
+
+        // ================= KIỂM TRA NHẬP LIỆU =================
+        const TUOI_ME_MAX = 42; // tuổi âm, cùng mức TUOI_ME_TOI_DA của bot
+        function kiemNam(y, ten) { return y >= 1900 && y <= 2100 ? "" : `${ten}: nhập đủ 4 chữ số, ví dụ 1993.`; }
+        function kiemTuoi(h, w, y, luc) { // cha mẹ phải từ 13 tuổi âm trở lên và không quá 100 vào năm xét
+            const a = y - h + 1, b = y - w + 1;
+            if (a < 13 || a > 100) return `Kiểm lại năm sinh chồng: ${luc} chồng ${a < 1 ? "chưa sinh" : a + " tuổi âm"}.`;
+            if (b < 13 || b > 100) return `Kiểm lại năm sinh vợ: ${luc} vợ ${b < 1 ? "chưa sinh" : b + " tuổi âm"}.`;
+            return "";
+        }
+        function baoTin(ds, canhBao) {
+            const e = document.getElementById('thongBao');
+            e.className = ds.length ? `text-xs sm:text-sm rounded-lg border-l-4 p-2.5 mb-2 ${canhBao ? "bg-red-50 border-red-500 text-red-800" : "bg-amber-50 border-amber-400 text-amber-900"}` : "hidden";
+            e.innerHTML = ds.join("<br>");
+        }
 
         // ================= GIAO DIỆN BẢNG TÍNH =================
         function calculate() {
@@ -1438,7 +1470,14 @@ var LT = (function () {
             const yStart = parseInt(document.getElementById('namDuSinh').value);
             const filter = document.getElementById('filterOption').value;
             const tb = document.getElementById('resultBody'); tb.innerHTML = '';
-            if (!bH || !bW || !yStart) return;
+            const nay = homNayAm(), loi = kiemNam(bH, "Năm sinh chồng") || kiemNam(bW, "Năm sinh vợ") || kiemNam(yStart, "Năm dự sinh") || kiemTuoi(bH, bW, yStart, "năm dự sinh " + yStart);
+            if (loi) { baoTin([loi], true); return; }
+            const tuoiMe = yStart - bW + 1, tin = [];
+            if (tuoiMe > TUOI_ME_MAX) tin.push(`⚠️ Năm ${yStart} mẹ đã ${tuoiMe} tuổi âm, ngoài tuổi khuyến nghị sinh con (${TUOI_ME_MAX} tuổi âm). Kết quả chỉ để tham khảo, anh/chị nên hỏi ý kiến bác sĩ.`);
+            else if (bW + TUOI_ME_MAX <= yStart + 12) tin.push(`Mẹ quá ${TUOI_ME_MAX} tuổi âm từ năm ${bW + TUOI_ME_MAX}: các dòng có dấu ⚠️ chỉ để tham khảo.`);
+            if (tuoiMe < 18) tin.push(`⚠️ Năm ${yStart} mẹ mới ${tuoiMe} tuổi âm; PP3 Vạn Sự chỉ tính cho mẹ 18–45 tuổi nên không xét.`);
+            if (yStart <= nay[2]+1) tin.push(`Dòng mờ ghi "đã qua" là tháng cấn bầu đã qua (hôm nay là tháng ${nay[1]} âm năm ${nay[2]}).`);
+            baoTin(tin, tuoiMe > TUOI_ME_MAX || tuoiMe < 18);
 
             for (let targetY = yStart; targetY <= yStart + 12; targetY++) {
                 for (let mc = 1; mc <= 12; mc++) {
@@ -1448,14 +1487,15 @@ var LT = (function () {
                     if (filter === 'BOY' && r.ketLuan !== 'trai') continue;
                     if (filter === 'GIRL' && r.ketLuan !== 'gai') continue;
 
+                    const daQua = yc * 12 + mc < nay[2] * 12 + nay[1], lon = r.aWS > TUOI_ME_MAX;
                     let bg = yc % 2 === 0 ? "bg-white" : "bg-slate-50";
                     if(filter !== 'ALL') bg = r.ketLuan === 'trai' ? "bg-blue-50/50" : "bg-pink-50/50";
 
-                    tb.innerHTML += `<tr class="${bg} hover:bg-amber-100/50 transition-colors">
-                        <td class="font-bold text-gray-700">T.${mc}</td>
+                    tb.innerHTML += `<tr class="${bg}${daQua ? " da-qua" : ""} hover:bg-amber-100/50 transition-colors">
+                        <td class="font-bold text-gray-700">T.${mc}${daQua ? '<br><span class="text-[10px] font-normal">đã qua</span>' : ""}</td>
                         <td class="text-gray-500">${yc}</td>
                         <td class="font-bold text-gray-700">T.${mb}</td>
-                        <td class="text-gray-500">${yb}</td>
+                        <td class="text-gray-500">${yb}${lon ? `<br><span class="text-[10px]">⚠️ mẹ ${r.aWS}t</span>` : ""}</td>
                         <td>${getG(p1)}</td><td>${getG(p2)}</td><td>${getG(p3)}</td><td>${getG(p4)}</td><td>${ketLuanHTML(r.ketLuan)}</td>
                     </tr>`;
                 }
@@ -1488,6 +1528,8 @@ var LT = (function () {
             const eId = document.getElementById('editId').value;
 
             if(!h || !w || !inputY || !inputM || inputM < 1 || inputM > 12) { alert("Vui lòng điền đầy đủ và đúng định dạng!"); return; }
+            const loiN = kiemNam(h, "Năm sinh bố") || kiemNam(w, "Năm sinh mẹ") || kiemNam(inputY, mode === 'bau' ? "Năm cấn bầu" : "Năm sinh bé") || kiemTuoi(h, w, inputY, "năm " + inputY);
+            if (loiN) { alert(loiN); return; }
 
             // Giải mã thời gian theo chuẩn nội suy
             let yc, mc;
@@ -1503,7 +1545,7 @@ var LT = (function () {
                 kl: r.ketLuan === 'chua_ro' ? null : ((r.ketLuan === 'trai' ? 1 : 0) === rG ? 1 : 0)
             };
 
-            if(eId) { samples = samples.map(s => s.id === rec.id ? rec : s); } 
+            if(eId && samples.some(s => s.id === rec.id)) { samples = samples.map(s => s.id === rec.id ? rec : s); } 
             else { samples.push(rec); }
 
             localStorage.setItem('sinhcon_crud_v2', JSON.stringify(samples));
@@ -1535,6 +1577,7 @@ var LT = (function () {
         function deleteSample(id) {
             if(confirm("Xác nhận xóa mẫu dữ liệu này?")) {
                 samples = samples.filter(x => x.id !== id);
+                if (document.getElementById('editId').value === String(id)) resetForm(); // đang sửa đúng mẫu vừa xóa thì đưa ô nhập về trạng thái mới
                 localStorage.setItem('sinhcon_crud_v2', JSON.stringify(samples));
                 renderStats(); renderList();
             }
@@ -1628,7 +1671,7 @@ var LT = (function () {
             rd.readAsText(f);
         }
 
-        window.onload = () => { updateKcLabels(); calculate(); renderStats(); renderList(); };
+        window.onload = () => { const a = homNayAm(); document.getElementById('namDuSinh').value = LT.bauSangSinh(a[2], a[1]).yb; updateKcLabels(); calculate(); renderStats(); renderList(); };
     </script>
 </body>
 </html>
